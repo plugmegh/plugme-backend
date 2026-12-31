@@ -65,6 +65,8 @@ services:
     init: true
     working_dir: /app
     command: sh -c "[ -f .env ] || cp .env.example .env; npm ci && npm run dev"
+    environment:
+      API_INTERNAL_URL: http://backend:8000
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
