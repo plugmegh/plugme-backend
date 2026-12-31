@@ -14,7 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->redirectGuestsTo(fn () => config('app.frontend_url').'/sign-in');
+        $middleware->redirectGuestsTo(fn (Request $request) => config('app.frontend_url').'/sign-in'
+            .($request->is('merchant', 'merchant/*') ? '?next=merchant' : ''));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
