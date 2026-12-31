@@ -12,7 +12,7 @@ class TestingEnvironmentTest extends TestCase
 
     public function test_tests_run_on_the_separate_postgresql_test_database(): void
     {
-        $this->assertSame('testing', app()->environment());
+        $this->assertSame('broken-on-purpose', app()->environment());
         $this->assertSame('pgsql', DB::connection()->getDriverName());
         $this->assertSame('plugme_test', DB::scalar('select current_database()'));
     }
