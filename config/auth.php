@@ -101,6 +101,11 @@ return [
         ],
     ],
 
+    // Minutes that an emailed confirmation link works.
+    'verification' => [
+        'expire' => 60 * 24,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Password Confirmation Timeout
