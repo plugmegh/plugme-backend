@@ -53,6 +53,7 @@ services:
   queue:
     <<: *backend
     command: php artisan queue:listen --tries=3
+    restart: on-failure
     depends_on: *after-setup
 
   scheduler:
