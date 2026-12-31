@@ -108,6 +108,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Failed Sign-ins
+    |--------------------------------------------------------------------------
+    |
+    | After this many failures in a row, an email and internet address pair is
+    | locked for this many minutes. A failed sign-in always takes at least the
+    | timebox (in microseconds). Keep it longer than one password check, or the
+    | answer time shows which emails have an account.
+    |
+    */
+
+    'lockout' => [
+        'max_attempts' => 5,
+        'minutes' => 30,
+    ],
+
+    'timebox_duration' => 500_000,
+
+    /*
+    |--------------------------------------------------------------------------
     | Password Confirmation Timeout
     |--------------------------------------------------------------------------
     |

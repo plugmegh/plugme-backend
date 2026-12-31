@@ -47,7 +47,7 @@ The site name and addresses come from `.env`, never from code.
 | `SANCTUM_STATEFUL_DOMAINS` | Website host that signs in with cookies | `plugmegh.com` |
 | `SESSION_DOMAIN` | Shares the sign-in cookie between the website and this app | `.plugmegh.com` |
 
-The website signs in with cookies through Laravel Sanctum. Bearer tokens are ignored.
+The website signs in with cookies through Laravel Sanctum. Bearer tokens are ignored. The merchant dashboard shares that session and has no sign-in page of its own.
 
 ## Versions
 

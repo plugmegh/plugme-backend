@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Http\Responses\LogoutResponse;
 use App\Rules\NotCommonPassword;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse as LogoutResponseContract;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -19,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(LogoutResponseContract::class, LogoutResponse::class);
     }
 
     /**
@@ -44,6 +46,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('register', fn (Request $request) => [
             Limit::perMinute(10)->by('ip:'.$request->ip()),
             $this->emailsPerHour(is_string($request->email) ? $request->email : ''),
+        ]);
+
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+            Limit::perHour(100)
+                ->by('failures:'.$request->ip())
+                ->after(fn (Response $response) => $response->getStatusCode() === 422),
         ]);
 
         RateLimiter::for('send-verification', fn (Request $request) => [

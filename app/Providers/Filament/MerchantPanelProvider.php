@@ -26,7 +26,6 @@ class MerchantPanelProvider extends PanelProvider
             ->id('merchant')
             ->path('merchant')
             ->brandName(config('app.name'))
-            ->login()
             ->colors([
                 'primary' => Color::Amber,
             ])
