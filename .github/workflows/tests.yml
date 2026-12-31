@@ -1,0 +1,94 @@
+name: Tests
+
+on:
+  pull_request:
+    branches:
+      - development
+      - production
+  push:
+    branches:
+      - development
+      - production
+
+permissions:
+  contents: read
+  actions: read # lets verified_tree.sh look up earlier passing runs
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_DB: plugme_test
+          POSTGRES_USER: plugme
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U plugme -d plugme_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Already verified?
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFY_SALT: tests-v1
+        run: bash .github/scripts/verified_tree.sh
+
+      - name: Set up PHP
+        if: steps.gate.outputs.verified != 'true'
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.5"
+          extensions: intl, pdo_pgsql, zip
+          coverage: none
+
+      - name: Install packages
+        if: steps.gate.outputs.verified != 'true'
+        run: composer install --no-interaction --no-progress
+
+      - name: Prepare settings
+        if: steps.gate.outputs.verified != 'true'
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Check formatting
+        if: steps.gate.outputs.verified != 'true'
+        run: vendor/bin/pint --test
+
+      - name: Run tests
+        if: steps.gate.outputs.verified != 'true'
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_USERNAME: plugme
+          DB_PASSWORD: ci-only
+        run: php artisan test
+
+      - name: Mark verified
+        if: steps.gate.outputs.verified != 'true'
+        run: echo "${{ github.sha }}" > verified.txt
+
+      - name: Upload the marker
+        if: steps.gate.outputs.verified != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.gate.outputs.marker }}
+          path: verified.txt
+          retention-days: 30

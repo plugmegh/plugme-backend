@@ -33,6 +33,8 @@ Tests run with `APP_ENV=testing` on `plugme_test`, a separate PostgreSQL databas
 
 Format code with `docker compose exec backend vendor/bin/pint`.
 
+GitHub checks formatting and runs the tests on every pull request and push to `development` and `production`. Code that has already passed is not tested again. The workflow is `.github/workflows/tests.yml`.
+
 ## Configuration
 
 The site name and addresses come from `.env`, never from code.
