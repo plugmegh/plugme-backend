@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Cache\RateLimiter;
 
 /**
- * Stops password guessing by locking an email and internet address pair.
+ * Stops guessing by locking an email and internet address pair.
  *
  * Emails without an account lock in the same way, so a lock reveals nothing.
  */
@@ -21,13 +21,16 @@ class SignInLock
      * same time get no extra guesses. The last allowed failure restarts the clock,
      * which makes every lock last its full time.
      *
+     * Each area has its own count, so signing in to one never clears the failures
+     * of another. Without an internet address, the lock covers every address.
+     *
      * @param  Closure(): bool  $signIn
      */
-    public function attempt(string $email, string $ip, Closure $signIn): bool
+    public function attempt(string $email, ?string $ip, Closure $signIn, string $area = 'website'): bool
     {
         $maxAttempts = config('auth.lockout.max_attempts');
         $minutes = config('auth.lockout.minutes');
-        $key = 'sign-in:'.hash('sha256', $email.'|'.$ip);
+        $key = 'sign-in:'.hash('sha256', $area.'|'.$email.'|'.$ip);
 
         $attempts = $this->limiter->increment($key, $minutes * 60);
 

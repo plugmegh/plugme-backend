@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Http\Responses\LogoutResponse;
+use App\Models\User;
 use App\Rules\NotCommonPassword;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as LogoutResponseContract;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
         Sanctum::getAccessTokenFromRequestUsing(fn () => null);
 
         Password::defaults(fn () => Password::min(8)->max(72)->rules([new NotCommonPassword]));
+
+        // Stored in the activity log, so renaming a class never breaks old entries.
+        Relation::morphMap(['user' => User::class]);
 
         $this->configureRateLimits();
     }

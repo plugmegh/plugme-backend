@@ -23,6 +23,18 @@ The queue worker and the scheduler run in the background. Stop everything with `
 
 `DB_PASSWORD` is applied when the database volume is first created. Changing it later in `.env` does not change the existing database.
 
+## Create an admin
+
+```sh
+docker compose exec backend php artisan admin:create
+```
+
+The command asks for an email, a name and a password. If the email already has an account, it asks first, then makes that person an admin and replaces the password. There is no web page for this.
+
+Sign in at http://localhost:8000/admin straight away and set up an authenticator app. Until the app is set up, the password alone is enough to set it up. Save the recovery codes, because they are shown once. Every later sign-in needs the password and a code.
+
+Five wrong passwords lock that email and internet address for 30 minutes. Five wrong codes lock the account's code step for 30 minutes from every address.
+
 ## Test
 
 ```sh
@@ -47,7 +59,9 @@ The site name and addresses come from `.env`, never from code.
 | `SANCTUM_STATEFUL_DOMAINS` | Website host that signs in with cookies | `plugmegh.com` |
 | `SESSION_DOMAIN` | Shares the sign-in cookie between the website and this app | `.plugmegh.com` |
 
-The website signs in with cookies through Laravel Sanctum. Bearer tokens are ignored. The merchant dashboard shares that session and has no sign-in page of its own.
+The website signs in with cookies through Laravel Sanctum. Bearer tokens are ignored. The merchant dashboard shares that session and has no sign-in page of its own. It stays closed to everyone until shops have members.
+
+The admin dashboard has its own sign-in, so a website session never opens it. Both use one browser session, so signing out of either ends both.
 
 ## Versions
 
