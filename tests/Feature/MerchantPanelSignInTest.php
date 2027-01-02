@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Filament\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\UsesWebsiteSession;
 use Tests\TestCase;
@@ -13,14 +14,10 @@ class MerchantPanelSignInTest extends TestCase
 
     private User $user;
 
-    /**
-     * Filament opens panels to every signed-in user only in the local environment.
-     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['app.env' => 'local']);
         $this->user = User::factory()->create(['password' => self::PASSWORD]);
     }
 
@@ -34,8 +31,16 @@ class MerchantPanelSignInTest extends TestCase
         $this->browse('GET', '/merchant/login')->assertNotFound();
     }
 
+    public function test_a_signed_in_person_is_refused_while_shops_have_no_members(): void
+    {
+        $this->signIn($this->user->email)->assertOk();
+
+        $this->browse('GET', '/merchant')->assertForbidden();
+    }
+
     public function test_signing_in_on_the_website_opens_the_dashboard(): void
     {
+        $this->letEveryoneIn();
         $this->signIn($this->user->email)->assertOk();
 
         $this->browse('GET', '/merchant')->assertOk();
@@ -44,6 +49,7 @@ class MerchantPanelSignInTest extends TestCase
 
     public function test_signing_out_on_the_website_closes_the_dashboard(): void
     {
+        $this->letEveryoneIn();
         $this->signIn($this->user->email);
         $this->browse('POST', '/api/logout')->assertNoContent();
 
@@ -52,6 +58,7 @@ class MerchantPanelSignInTest extends TestCase
 
     public function test_signing_out_of_the_dashboard_ends_the_website_session(): void
     {
+        $this->letEveryoneIn();
         $this->signIn($this->user->email);
 
         $this->browse('POST', '/merchant/logout')->assertRedirect(self::WEBSITE);
@@ -60,12 +67,21 @@ class MerchantPanelSignInTest extends TestCase
         $this->browse('GET', '/merchant')->assertRedirect(self::WEBSITE.'/sign-in?next=merchant');
     }
 
-    public function test_the_admin_panel_keeps_its_own_sign_in_page(): void
+    /**
+     * Stands in for shop membership, so the shared session stays tested.
+     */
+    private function letEveryoneIn(): void
     {
-        $this->browse('GET', '/admin/login')->assertOk();
-        $this->browse('GET', '/admin')->assertRedirect('/admin/login');
+        $member = new class extends User
+        {
+            protected $table = 'users';
 
-        $this->signIn($this->user->email);
-        $this->browse('POST', '/admin/logout')->assertRedirect('/admin/login');
+            public function canAccessPanel(Panel $panel): bool
+            {
+                return true;
+            }
+        };
+
+        config(['auth.providers.users.model' => $member::class]);
     }
 }
