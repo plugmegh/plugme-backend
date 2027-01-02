@@ -42,7 +42,12 @@ class SignInTest extends TestCase
 
     public function test_the_right_password_signs_in_and_shows_only_the_listed_fields(): void
     {
-        $expected = ['data' => ['name' => 'Ama Mensah', 'email' => self::EMAIL, 'email_confirmed' => true]];
+        $expected = ['data' => [
+            'name' => 'Ama Mensah',
+            'email' => self::EMAIL,
+            'email_confirmed' => true,
+            'phone' => null,
+        ]];
 
         $this->signIn('Ama@Example.com')->assertOk()->assertExactJson($expected);
         $this->browse('GET', '/api/me')->assertOk()->assertExactJson($expected);
