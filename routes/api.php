@@ -16,7 +16,8 @@ Route::post('/login', [SessionController::class, 'store'])
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy']);
-    Route::get('/me', MeController::class);
+    Route::get('/me', [MeController::class, 'show']);
+    Route::patch('/me', [MeController::class, 'update']);
 });
 
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
